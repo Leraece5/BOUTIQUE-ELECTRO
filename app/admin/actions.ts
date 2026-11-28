@@ -4,15 +4,18 @@ import { revalidatePath, updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 
 import { requireAdmin } from "@/lib/dal";
+import {
+  ALLOWED_IMAGE_LABEL,
+  ALLOWED_IMAGE_TYPES,
+  MAX_IMAGE_BYTES,
+  MAX_IMAGE_LABEL,
+} from "@/lib/image-constraints";
 import { deleteStoredImage, uploadProductImage } from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
 
 export type ActionState =
   | { error?: string; success?: string }
   | undefined;
-
-const MAX_IMAGE_BYTES = 4 * 1024 * 1024;
-const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
 type ProductFields = {
   name: string;
@@ -65,11 +68,11 @@ function getImageFile(formData: FormData): File | null {
 
 function validateImage(file: File): string | null {
   if (!ALLOWED_IMAGE_TYPES.includes(file.type)) {
-    return "Choisissez une image JPEG, PNG ou WebP.";
+    return `Choisissez une image ${ALLOWED_IMAGE_LABEL}.`;
   }
 
   if (file.size > MAX_IMAGE_BYTES) {
-    return "L'image ne doit pas dépasser 4 Mo.";
+    return `L'image ne doit pas dépasser ${MAX_IMAGE_LABEL}.`;
   }
 
   return null;

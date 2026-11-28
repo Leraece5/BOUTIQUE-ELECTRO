@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 
-import { ProductCard } from "@/components/product-card";
+import { ProductCatalog } from "@/components/product-catalog";
 import { PublicFooter } from "@/components/public-footer";
 import { getPublicProducts, getPublicStoreSettings } from "@/lib/dal";
 
@@ -53,24 +53,10 @@ export default async function Home() {
               </p>
             </div>
           ) : (
-            <>
-              <div className="mb-5 flex items-end justify-between gap-4">
-                <h2 className="text-lg font-medium sm:text-xl">Nos produits</h2>
-                <p className="text-sm text-muted">
-                  {products.length} article{products.length > 1 ? "s" : ""}
-                </p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-                {products.map((product) => (
-                  <ProductCard
-                    key={product.id}
-                    product={product}
-                    whatsappNumber={whatsappNumber}
-                  />
-                ))}
-              </div>
-            </>
+            <ProductCatalog
+              products={products}
+              whatsappNumber={whatsappNumber}
+            />
           )}
         </section>
       </main>
