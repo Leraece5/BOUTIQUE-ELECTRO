@@ -9,10 +9,11 @@ const EXTENSIONS: Record<string, string> = {
   "image/webp": "webp",
 };
 
-export async function uploadProductImage(
+async function uploadImage(
   supabase: SupabaseClient,
   ownerId: string,
   file: File,
+  prefix = "",
 ): Promise<string> {
   const extension = EXTENSIONS[file.type];
 
@@ -20,7 +21,7 @@ export async function uploadProductImage(
     throw new Error("Format d'image non pris en charge.");
   }
 
-  const path = `${ownerId}/${crypto.randomUUID()}.${extension}`;
+  const path = `${ownerId}/${prefix}${crypto.randomUUID()}.${extension}`;
   const { error } = await supabase.storage.from(BUCKET).upload(path, file, {
     contentType: file.type,
     cacheControl: "31536000",
@@ -32,6 +33,22 @@ export async function uploadProductImage(
   }
 
   return supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
+}
+
+export async function uploadProductImage(
+  supabase: SupabaseClient,
+  ownerId: string,
+  file: File,
+): Promise<string> {
+  return uploadImage(supabase, ownerId, file);
+}
+
+export async function uploadStoreLogo(
+  supabase: SupabaseClient,
+  ownerId: string,
+  file: File,
+): Promise<string> {
+  return uploadImage(supabase, ownerId, file, "logo-");
 }
 
 export async function deleteStoredImage(

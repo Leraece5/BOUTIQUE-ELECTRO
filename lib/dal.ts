@@ -82,7 +82,7 @@ export const getPublicStoreSettings = async (): Promise<PublicStoreSettings | nu
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .from("store_settings")
-    .select("store_name, whatsapp_number")
+    .select("store_name, whatsapp_number, logo_url")
     .limit(1)
     .maybeSingle();
 

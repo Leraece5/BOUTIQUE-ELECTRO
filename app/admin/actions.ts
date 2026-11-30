@@ -10,7 +10,11 @@ import {
   MAX_IMAGE_BYTES,
   MAX_IMAGE_LABEL,
 } from "@/lib/image-constraints";
-import { deleteStoredImage, uploadProductImage } from "@/lib/storage";
+import {
+  deleteStoredImage,
+  uploadProductImage,
+  uploadStoreLogo,
+} from "@/lib/storage";
 import { createClient } from "@/lib/supabase/server";
 
 export type ActionState =
@@ -56,8 +60,8 @@ function readProductFields(
   return { data: { name, description, price } };
 }
 
-function getImageFile(formData: FormData): File | null {
-  const value = formData.get("image");
+function getImageFile(formData: FormData, field = "image"): File | null {
+  const value = formData.get(field);
 
   if (!value || typeof value === "string" || value.size === 0) {
     return null;
@@ -254,6 +258,8 @@ export async function updateStoreSettings(
   const admin = await requireAdmin();
   const storeName = String(formData.get("store_name") ?? "").trim();
   const rawWhatsapp = String(formData.get("whatsapp_number") ?? "").trim();
+  const removeLogo = formData.get("remove_logo") === "on";
+  const logoFile = getImageFile(formData, "logo");
 
   if (!storeName) {
     return { error: "Le nom de la boutique est obligatoire." };
@@ -279,7 +285,7 @@ export async function updateStoreSettings(
   const supabase = await createClient();
   const { data: existingSettings, error: readError } = await supabase
     .from("store_settings")
-    .select("id")
+    .select("id, logo_url")
     .eq("owner_id", admin.id)
     .maybeSingle();
 
@@ -287,9 +293,32 @@ export async function updateStoreSettings(
     return { error: "Impossible de vérifier les paramètres existants." };
   }
 
+  const previousLogoUrl =
+    (existingSettings?.logo_url as string | null) ?? null;
+  let logoUrl = previousLogoUrl;
+  let uploadedLogoUrl: string | null = null;
+
+  if (removeLogo) {
+    logoUrl = null;
+  } else if (logoFile) {
+    const logoError = validateImage(logoFile);
+
+    if (logoError) {
+      return { error: logoError };
+    }
+
+    try {
+      uploadedLogoUrl = await uploadStoreLogo(supabase, admin.id, logoFile);
+      logoUrl = uploadedLogoUrl;
+    } catch {
+      return { error: "Impossible d'envoyer le logo. Réessayez." };
+    }
+  }
+
   const values = {
     store_name: storeName,
     whatsapp_number: whatsappNumber,
+    logo_url: logoUrl,
   };
 
   const { error } = existingSettings
@@ -303,7 +332,16 @@ export async function updateStoreSettings(
 
   if (error) {
     console.error("Enregistrement des paramètres impossible:", error);
+
+    if (uploadedLogoUrl) {
+      await deleteStoredImage(supabase, uploadedLogoUrl);
+    }
+
     return { error: "Impossible d'enregistrer les paramètres." };
+  }
+
+  if (previousLogoUrl && previousLogoUrl !== logoUrl) {
+    await deleteStoredImage(supabase, previousLogoUrl);
   }
 
   updateTag("store-settings");

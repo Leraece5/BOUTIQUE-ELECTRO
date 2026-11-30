@@ -10,6 +10,7 @@ create table if not exists public.store_settings (
   owner_id uuid not null unique references auth.users (id) on delete cascade,
   store_name text not null default 'Ma boutique',
   whatsapp_number text,
+  logo_url text,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );

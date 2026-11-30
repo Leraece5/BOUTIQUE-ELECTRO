@@ -22,8 +22,8 @@
 
 do $$
 declare
-  old_email text := 'ancien-admin@example.com';
-  new_email text := 'client@example.com';
+  old_email text := 'judeskpogan@gmail.com
+  new_email text := 'meskangmarion@gmail.com';
   old_id uuid;
   new_id uuid;
   old_settings_id uuid;

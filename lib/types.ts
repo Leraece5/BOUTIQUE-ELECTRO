@@ -19,11 +19,12 @@ export type StoreSettings = {
   owner_id: string;
   store_name: string;
   whatsapp_number: string | null;
+  logo_url: string | null;
   created_at: string;
   updated_at: string;
 };
 
 export type PublicStoreSettings = Pick<
   StoreSettings,
-  "store_name" | "whatsapp_number"
+  "store_name" | "whatsapp_number" | "logo_url"
 >;
